@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цифровой музей — искусство, которое живёт в сети</title>
+<meta name="description" content="Онлайн-музей цифрового искусства: генеративные скульптуры, нейроинсталляции, 3D-панорамы и звуковые ландшафты. Открыт 24/7.">
+<meta name="theme-color" content="#06070b">
+<meta property="og:title" content="Цифровой музей">
+<meta property="og:description" content="Искусство, которое живёт в сети. Коллекция цифровых экспонатов, доступная 24/7.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237ef0ff'/%3E%3Cstop offset='.5' stop-color='%23b28cff'/%3E%3Cstop offset='1' stop-color='%23ff8ae2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 46V18h9l12 15V18h9v28h-9L29 31v15z' fill='%2306070b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06070b;
+    --bg-soft:#0a0c13;
+    --panel:rgba(255,255,255,.035);
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.16);
+    --text:#f4f2ee;
+    --muted:#9a9cad;
+    --muted-2:#6f7284;
+    --cyan:#7ef0ff;
+    --violet:#b28cff;
+    --pink:#ff8ae2;
+    --grad:linear-gradient(120deg,var(--cyan),var(--violet) 55%,var(--pink));
+    --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-display:"Unbounded",var(--font-body);
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --radius:22px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;scrollbar-color:rgba(255,255,255,.2) transparent}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:var(--font-body);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+  }
+  ::selection{background:rgba(178,140,255,.35);color:#fff}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  svg{display:block}
+  h1,h2,h3,p,figure,blockquote{margin:0}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:6px}
+
+  .wrap{width:min(1220px,calc(100% - 48px));margin-inline:auto}
+  .grad-text{
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;font-size:10.5px;font-weight:600;
+    letter-spacing:.24em;text-transform:uppercase;color:var(--muted);
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+  .eyebrow .num{color:var(--muted-2);letter-spacing:.12em}
+
+  /* ---------- header ---------- */
+  .site-header{
+    position:fixed;inset:0 0 auto;z-index:80;
+    background:linear-gradient(180deg,rgba(6,7,11,.7),rgba(6,7,11,0));
+    transition:background .4s,backdrop-filter .4s,border-color .4s;
+    border-bottom:1px solid transparent;
+  }
+  .site-header.scrolled{
+    background:rgba(6,7,11,.72);backdrop-filter:blur(20px) saturate(1.4);
+    border-bottom-color:var(--line);
+  }
+  .nav{height:78px;display:flex;align-items:center;gap:36px}
+  .brand{display:flex;align-items:center;gap:12px;flex:none}
+  .brand-mark{
+    width:37px;height:37px;border-radius:11px;display:grid;place-items:center;
+    background:conic-gradient(from 160deg,#7ef0ff,#b28cff,#ff8ae2,#7ef0ff);
+    color:#06070b;font-family:var(--font-display);font-weight:700;font-size:11px;
+    letter-spacing:.03em;box-shadow:0 0 30px rgba(126,240,255,.22);
+  }
+  .brand-name{font-family:var(--font-display);font-weight:500;font-size:11.5px;letter-spacing:.17em;line-height:1.3;text-transform:uppercase;white-space:nowrap}
+  .brand-name small{display:block;font-family:var(--font-body);font-size:8.5px;font-weight:600;letter-spacing:.32em;color:var(--muted-2)}
+  .nav-links{display:flex;align-items:center;gap:30px;margin-left:auto}
+  .nav-links a{position:relative;font-size:13px;font-weight:500;color:var(--muted);transition:color .25s}
+  .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+  .nav-links a:hover{color:var(--text)}
+  .nav-links a:hover::after{transform:scaleX(1)}
+  .nav-side{display:flex;align-items:center;gap:20px;margin-left:8px}
+  .live{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .live i{width:6px;height:6px;border-radius:50%;background:#5dffb4;box-shadow:0 0 0 0 rgba(93,255,180,.5);animation:pulse 2.4s infinite}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;font-weight:700;font-size:14px;line-height:1;white-space:nowrap;transition:transform .3s var(--ease),box-shadow .3s,background .3s,border-color .3s}
+  .btn-primary{padding:16px 26px;color:#05060a;background:linear-gradient(120deg,#d8fbff,#7ef0ff 35%,#b28cff 100%);box-shadow:0 8px 30px rgba(126,240,255,.16)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(126,240,255,.28)}
+  .btn-primary svg{width:15px;height:15px}
+  .btn-ghost{padding:15px 22px;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);color:var(--text)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.06);transform:translateY(-2px)}
+  .btn-mini{padding:11px 18px;font-size:12px;border:1px solid var(--line-strong);background:rgba(255,255,255,.04)}
+  .btn-mini:hover{border-color:rgba(126,240,255,.45);color:#dffbff}
+  .burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;margin-left:auto;position:relative}
+  .burger span{position:absolute;left:12px;right:12px;height:1.5px;background:var(--text);transition:transform .3s var(--ease),opacity .3s}
+  .burger span:first-child{top:16px}
+  .burger span:last-child{top:24px}
+  .burger[aria-expanded="true"] span:first-child{transform:translateY(4px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:last-child{transform:translateY(-4px) rotate(-45deg)}
+  .mobile-menu{display:none}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:158px 0 86px;overflow:clip}
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .4s;
+    background:radial-gradient(520px circle at var(--mx,70%) var(--my,30%),rgba(126,240,255,.08),transparent 65%);
+  }
+  .hero:hover::after{opacity:1}
+  #stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.75;pointer-events:none}
+  .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.84fr);gap:60px;align-items:center}
+  .hero h1{
+    font-family:var(--font-display);font-weight:500;
+    font-size:clamp(42px,4.85vw,68px);line-height:1.04;letter-spacing:-.045em;
+    margin:26px 0 26px;
+  }
+  .hero h1 .grad-text{display:inline-block;padding-right:.06em}
+  .hero-sub{max-width:520px;font-size:16.5px;line-height:1.72;color:var(--muted)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+  .play-dot{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;flex:none}
+  .play-dot svg{width:9px;height:9px;margin-left:1px}
+  .hero-stats{display:flex;gap:44px;margin-top:46px;padding-top:26px;border-top:1px solid var(--line);max-width:540px}
+  .hero-stats div{display:flex;flex-direction:column;gap:4px}
+  .hero-stats strong{font-family:var(--font-display);font-weight:500;font-size:22px;letter-spacing:-.02em}
+  .hero-stats span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-2)}
+  .hero-stage{position:relative;height:575px;display:flex;align-items:center;justify-content:center;perspective:1200px}
+  .stage-glow{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(80px);opacity:.4;background:radial-gradient(circle,rgba(126,240,255,.5),rgba(178,140,255,.25) 45%,transparent 70%);pointer-events:none}
+  .orbit{
+    position:absolute;width:520px;height:520px;border-radius:50%;
+    border:1px dashed rgba(255,255,255,.13);animation:spin 80s linear infinite;pointer-events:none;
+  }
+  .orbit::before,.orbit::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+  .orbit::before{inset:48px}
+  .orbit::after{inset:-42px;border-style:dashed}
+  .artifact{
+    position:relative;width:min(408px,88%);aspect-ratio:4/5;border-radius:26px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.16);background:#0a0d16;
+    box-shadow:0 50px 120px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.04);
+    transform:rotate(2.5deg);transition:transform .5s var(--ease);will-change:transform;
+  }
+  .artifact > svg{position:absolute;inset:0;width:100%;height:100%}
+  .artifact::after{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .artifact-live{
+    position:absolute;top:16px;left:16px;z-index:3;display:inline-flex;align-items:center;gap:7px;
+    padding:7px 11px;border-radius:999px;font-size:9px;font-weight:700;letter-spacing:.18em;
+    background:rgba(5,8,14,.55);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);
+  }
+  .artifact-live i{width:5px;height:5px;border-radius:50%;background:#5dffb4;animation:pulse 2.4s infinite}
+  .artifact-plate{
+    position:absolute;z-index:3;left:14px;right:14px;bottom:14px;border-radius:16px;padding:15px 17px;
+    background:rgba(7,9,15,.58);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(18px);
+    display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  }
+  .artifact-plate .no{font-size:9.5px;letter-spacing:.2em;color:var(--muted);display:block;margin-bottom:3px}
+  .artifact-plate .ttl{font-family:var(--font-display);font-size:14px;font-weight:500;letter-spacing:-.01em;line-height:1.3}
+  .artifact-plate .yr{font-size:10px;color:var(--muted);letter-spacing:.12em}
+  .float-card{
+    position:absolute;z-index:4;right:-7%;top:16%;padding:14px 17px;border-radius:16px;
+    background:rgba(10,12,19,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(16px);
+    box-shadow:0 24px 60px rgba(0,0,0,.45);transform:rotate(3deg);display:flex;align-items:center;gap:12px;
+    animation:float 7s ease-in-out infinite;
+  }
+  .float-card .mini{width:36px;height:36px;border-radius:48%;overflow:hidden;border:1px solid rgba(255,255,255,.14);flex:none}
+  .float-card .mini svg{width:100%;height:100%}
+  .float-card b{display:block;font-size:11.5px;font-weight:600;line-height:1.35}
+  .float-card span{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+  .scroll-hint{
+    position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;
+    display:flex;align-items:center;gap:10px;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2);
+  }
+  .scroll-hint::after{content:"";width:1px;height:34px;background:linear-gradient(180deg,var(--muted-2),transparent)}
+
+  /* ---------- ticker ---------- */
+  .ticker{position:relative;border-block:1px solid var(--line);overflow:hidden;background:rgba(255,255,255,.012)}
+  .ticker-track{display:flex;width:max-content;gap:0;animation:marquee 42s linear infinite}
+  .ticker-track:hover{animation-play-state:paused}
+  .ticker-set{display:flex;align-items:center;gap:34px;padding:17px 17px 17px 0;flex:none}
+  .ticker-set span{font-size:10px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--muted-2);white-space:nowrap}
+  .ticker-set i{color:var(--cyan);font-style:normal;font-size:12px;opacity:.7}
+
+  /* ---------- sections ---------- */
+  .section{padding:108px 0;position:relative}
+  .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:40px;align-items:end;margin-bottom:44px}
+  .section-head h2{
+    font-family:var(--font-display);font-weight:500;font-size:clamp(30px,3.7vw,48px);
+    line-height:1.08;letter-spacing:-.04em;margin-top:20px;max-width:720px;
+  }
+  .section-head p{font-size:14px;line-height:1.75;color:var(--muted);padding-bottom:6px}
+
+  .filters{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:30px}
+  .filter{
+    padding:9px 17px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;
+    color:var(--muted);letter-spacing:.02em;transition:.25s var(--ease);
+  }
+  .filter:hover{border-color:var(--line-strong);color:var(--text)}
+  .filter.active{background:var(--text);border-color:var(--text);color:#06070b}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .card{
+    text-align:left;position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+    transition:transform .45s var(--ease),border-color .35s,box-shadow .45s;display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-6px);border-color:rgba(126,240,255,.3);box-shadow:0 26px 60px rgba(0,0,0,.45)}
+  .card.hidden{display:none}
+  .card-art{position:relative;height:248px;overflow:hidden;flex:none}
+  .card-art svg{width:100%;height:100%;transition:transform .9s var(--ease)}
+  .card:hover .card-art svg{transform:scale(1.06)}
+  .card-art::after{
+    content:"";position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .card-tag{
+    position:absolute;z-index:2;top:14px;left:14px;padding:6px 10px;border-radius:999px;
+    font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    background:rgba(6,8,13,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);
+  }
+  .card-year{position:absolute;z-index:2;top:18px;right:16px;font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.65)}
+  .card-body{padding:22px 22px 20px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .card-title{display:block;font-family:var(--font-display);font-size:17px;font-weight:500;letter-spacing:-.015em;line-height:1.35}
+  .card-desc{display:block;font-size:12.5px;color:var(--muted);line-height:1.65}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted-2);letter-spacing:.04em}
+  .card-foot .arrow{
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;
+    transition:.3s var(--ease);color:var(--muted);
+  }
+  .card-foot .arrow svg{width:12px;height:12px}
+  .card:hover .card-foot .arrow{background:var(--text);border-color:var(--text);color:#06070b;transform:rotate(-45deg)}
+
+  /* ---------- halls ---------- */
+  .halls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .hall{
+    position:relative;padding:30px 26px 26px;border-radius:var(--radius);border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.008));
+    overflow:hidden;transition:.4s var(--ease);
+  }
+  .hall::before{
+    content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--grad);opacity:0;transition:opacity .4s;
+  }
+  .hall:hover{border-color:var(--line-strong);transform:translateY(-4px)}
+  .hall:hover::before{opacity:.8}
+  .hall-index{
+    display:block;font-family:var(--font-display);font-size:54px;font-weight:500;line-height:1;
+    color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.2);letter-spacing:-.04em;margin-bottom:26px;
+  }
+  .hall h3{font-family:var(--font-display);font-size:19px;font-weight:500;letter-spacing:-.015em;margin-bottom:10px}
+  .hall p{font-size:13px;line-height:1.7;color:var(--muted);min-height:66px}
+  .hall-meta{display:flex;align-items:center;justify-content:space-between;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted-2)}
+  .hall-meta .dot{width:5px;height:5px;border-radius:50%;background:var(--violet);margin-right:7px;display:inline-block;vertical-align:middle}
+  .hall-meta b{font-weight:600;color:var(--muted)}
+
+  /* ---------- tour ---------- */
+  .tour{
+    position:relative;height:520px;border-radius:28px;overflow:hidden;border:1px solid var(--line);
+    background:#050914;cursor:pointer;isolation:isolate;
+  }
+  .tour-art{position:absolute;inset:-6% -4%;width:108%;height:112%;transition:transform 6s var(--ease)}
+  .tour:hover .tour-art{transform:scale(1.035)}
+  .tour-art svg{width:100%;height:100%;filter:brightness(1.45) saturate(1.15)}
+  .tour::after{
+    content:"";position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg,rgba(5,7,12,.02) 25%,rgba(5,7,12,.36) 62%,rgba(5,7,12,.9) 100%),
+               linear-gradient(90deg,rgba(5,7,12,.58),transparent 58%);
+  }
+  .tour-copy{position:absolute;z-index:2;left:44px;right:44px;bottom:40px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+  .tour-copy h2{font-family:var(--font-display);font-weight:500;font-size:clamp(26px,3.2vw,42px);line-height:1.12;letter-spacing:-.035em;max-width:600px;margin-top:16px}
+  .tour-copy p{font-size:13px;color:var(--muted);margin-top:14px;max-width:440px}
+  .tour-btn{
+    flex:none;width:88px;height:88px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    display:grid;place-items:center;background:rgba(255,255,255,.06);backdrop-filter:blur(10px);
+    transition:.35s var(--ease);
+  }
+  .tour-btn svg{width:20px;height:20px;margin-left:3px}
+  .tour-btn:hover{background:var(--text);color:#06070b;transform:scale(1.06)}
+  .tour-badge{
+    position:absolute;z-index:2;top:24px;right:26px;display:inline-flex;align-items:center;gap:8px;
+    padding:8px 13px;border-radius:999px;background:rgba(6,8,13,.5);border:1px solid rgba(255,255,255,.16);
+    font-size:9.5px;font-weight:600;letter-spacing:.18em;backdrop-filter:blur(10px);
+  }
+  .tour-badge i{width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+
+  /* ---------- about ---------- */
+  .about{border-top:1px solid var(--line)}
+  .about-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:80px;align-items:start}
+  .about h2{font-family:var(--font-display);font-weight:500;font-size:clamp(32px,4vw,54px);line-height:1.08;letter-spacing:-.04em;margin-top:20px}
+  .about-copy p{font-size:15px;line-height:1.8;color:var(--muted);max-width:520px}
+  .about-copy p + p{margin-top:16px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+  .fact{padding:18px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+  .fact b{display:block;font-family:var(--font-display);font-weight:500;font-size:26px;letter-spacing:-.03em;line-height:1;margin-bottom:7px}
+  .fact span{font-size:10px;letter-spacing:.06em;color:var(--muted-2);line-height:1.45;display:block}
+  .about-quote{
+    margin-top:40px;padding:24px 26px;border-left:2px solid rgba(178,140,255,.6);
+    background:linear-gradient(90deg,rgba(178,140,255,.07),transparent);border-radius:0 14px 14px 0;
+  }
+  .about-quote p{font-size:14px;line-height:1.75;color:#d9d6e4;font-style:italic}
+  .about-quote span{display:block;margin-top:12px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2)}
+
+  /* ---------- footer ---------- */
+  .site-footer{padding:70px 0 30px;border-top:1px solid var(--line);position:relative;overflow:hidden}
+  .footer-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:60px}
+  .footer-brand p{font-size:12.5px;color:var(--muted);max-width:280px;margin-top:16px;line-height:1.7}
+  .footer-col h4{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);margin:0 0 16px;font-weight:600}
+  .footer-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .footer-col a{font-size:13px;color:var(--muted);transition:color .25s}
+  .footer-col a:hover{color:var(--text)}
+  .footer-col a span{display:inline-block;margin-left:6px;opacity:0;transform:translateX(-3px);transition:.25s}
+  .footer-col a:hover span{opacity:1;transform:none}
+  .footer-giant{
+    font-family:var(--font-display);font-weight:500;font-size:7.7vw;line-height:.9;letter-spacing:-.05em;
+    white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.13);
+    user-select:none;pointer-events:none;margin:0 0 34px -4px;
+  }
+  .footer-bottom{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line);font-size:11px;color:var(--muted-2)}
+  .footer-bottom a:hover{color:var(--text)}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(3,4,8,.72);backdrop-filter:blur(14px);
+    opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
+  }
+  .modal.open{opacity:1;visibility:visible}
+  .modal-panel{
+    position:relative;width:min(1000px,100%);max-height:90vh;overflow:auto;
+    border-radius:24px;border:1px solid rgba(255,255,255,.14);background:#0a0c13;
+    box-shadow:0 50px 140px rgba(0,0,0,.7);
+    display:grid;grid-template-columns:1.05fr .95fr;
+    transform:translateY(18px) scale(.985);transition:transform .4s var(--ease);
+  }
+  .modal.open .modal-panel{transform:none}
+  .modal-art{position:relative;min-height:430px;background:#070910}
+  .modal-art svg{position:absolute;inset:0;width:100%;height:100%}
+  .modal-body{padding:42px 38px 36px;display:flex;flex-direction:column;gap:14px}
+  .modal-close{
+    position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.16);background:rgba(8,10,16,.55);backdrop-filter:blur(10px);
+    display:grid;place-items:center;transition:.25s;
+  }
+  .modal-close:hover{background:var(--text);color:#06070b}
+  .modal-close svg{width:13px;height:13px}
+  .modal-kicker{font-size:9.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+  .modal h3{font-family:var(--font-display);font-weight:500;font-size:30px;line-height:1.15;letter-spacing:-.03em}
+  .modal-desc{font-size:13.5px;line-height:1.75;color:var(--muted)}
+  .modal-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 4px}
+  .modal-meta div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+  .modal-meta dt{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:3px}
+  .modal-meta dd{margin:0;font-size:12.5px;color:var(--text)}
+  .modal-actions{display:flex;gap:10px;margin-top:auto;padding-top:16px;flex-wrap:wrap}
+  .save-btn{display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border-radius:999px;border:1px solid var(--line-strong);font-size:12px;font-weight:600;transition:.25s}
+  .save-btn svg{width:14px;height:14px}
+  .save-btn.saved{border-color:rgba(255,138,226,.5);color:#ffe3f8;background:rgba(255,138,226,.08)}
+  .save-btn:hover{border-color:rgba(255,255,255,.35)}
+
+  .tour-modal .modal-panel{display:block;width:min(1180px,100%);background:#050710}
+  .pano-viewport{position:relative;height:min(72vh,620px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;touch-action:pan-x}
+  .pano-viewport::-webkit-scrollbar{display:none}
+  .pano-viewport.dragging{cursor:grabbing}
+  .pano-inner{height:100%;width:2100px;max-width:none}
+  .pano-inner svg{height:100%;width:100%}
+  .pano-hint{
+    position:absolute;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);
+    padding:9px 16px;border-radius:999px;background:rgba(6,8,13,.65);border:1px solid rgba(255,255,255,.16);
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);backdrop-filter:blur(10px);white-space:nowrap;
+  }
+  .tour-modal .modal-close{top:16px;right:16px}
+  .tour-modal .pano-title{
+    position:absolute;z-index:3;left:22px;top:18px;padding:10px 16px;border-radius:999px;
+    background:rgba(6,8,13,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);
+    font-size:11px;letter-spacing:.1em;color:#dfe4f2;
+  }
+  .tour-modal .pano-title b{font-weight:600}
+  .tour-modal .pano-title span{color:var(--muted-2);margin-left:8px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+  .reveal.in{opacity:1;transform:none}
+
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(93,255,180,.45)}70%{box-shadow:0 0 0 7px rgba(93,255,180,0)}100%{box-shadow:0 0 0 0 rgba(93,255,180,0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-12px)}}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  @media (max-width:1080px){
+    .hero-grid{grid-template-columns:1fr;gap:54px}
+    .hero{padding-top:140px}
+    .hero-stage{height:500px;order:2}
+    .artifact{width:min(350px,72%)}
+    .orbit{width:440px;height:440px}
+    .float-card{right:-3%;top:10%}
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .halls{grid-template-columns:1fr}
+    .hall{display:grid;grid-template-columns:90px 1fr;column-gap:22px;align-items:start}
+    .hall-index{grid-row:span 3;margin:0;font-size:64px}
+    .hall p{min-height:0}
+    .hall-meta{grid-column:2}
+    .about-grid{grid-template-columns:1fr;gap:40px}
+    .footer-top{grid-template-columns:1.4fr 1fr 1fr}
+    .footer-brand{grid-column:1/-1}
+    .footer-giant{font-size:8.5vw}
+  }
+  @media (max-width:860px){
+    .nav-links{display:none}
+    .nav-side{display:none}
+    .burger{display:block}
+    .mobile-menu{
+      display:block;position:fixed;top:78px;left:0;right:0;z-index:79;
+      background:rgba(6,7,11,.96);backdrop-filter:blur(24px);border-bottom:1px solid var(--line);
+      padding:10px 24px 26px;transform:translateY(-12px);opacity:0;visibility:hidden;transition:.3s var(--ease);
+    }
+    .mobile-menu.open{transform:none;opacity:1;visibility:visible}
+    .mobile-menu a{display:flex;align-items:center;justify-content:space-between;padding:15px 2px;border-bottom:1px solid var(--line);font-size:15px;color:#e7e5ef}
+    .mobile-menu a span{color:var(--muted-2);font-size:11px;letter-spacing:.1em}
+    .mobile-menu a.btn{margin-top:18px;width:100%;padding:16px 26px;justify-content:center;border-bottom:0;color:#05060a;font-size:14px}
+    .mobile-menu a.btn:hover{color:#05060a}
+    .section{padding:82px 0}
+    .section-head{grid-template-columns:1fr;gap:18px}
+    .section-head p{max-width:560px}
+    .tour-copy{left:26px;right:26px;bottom:26px;flex-direction:column;align-items:flex-start;gap:22px}
+    .tour{height:540px}
+    .tour-btn{width:64px;height:64px}
+    .modal-panel{grid-template-columns:1fr;max-height:88vh}
+    .modal-art{min-height:280px;height:280px}
+    .modal-body{padding:30px 24px 26px}
+    .modal h3{font-size:25px}
+    .about-grid{gap:34px}
+    .footer-top{grid-template-columns:1fr 1fr;gap:32px;padding-bottom:44px}
+    .footer-brand{grid-column:1/-1}
+    .footer-giant{font-size:9vw;margin-bottom:24px}
+    .scroll-hint{display:none}
+  }
+  @media (max-width:640px){
+    .wrap{width:calc(100% - 36px)}
+    .hero{padding-top:124px;padding-bottom:64px}
+    .hero h1{letter-spacing:-.05em}
+    .hero-sub{font-size:15px}
+    .hero-stats{gap:26px;margin-top:36px}
+    .hero-stats strong{font-size:19px}
+    .hero-stats span{font-size:9px}
+    .hero-stage{height:440px}
+    .artifact{width:min(310px,88%)}
+    .orbit{width:360px;height:360px}
+    .float-card{right:-2%;top:6%;transform:rotate(2deg) scale(.9);transform-origin:right top;animation:none}
+    .cards{grid-template-columns:1fr}
+    .card-art{height:225px}
+    .tour{height:560px;border-radius:22px}
+    .tour-copy h2{font-size:27px}
+    .tour-copy p{font-size:12px}
+    .tour-badge{top:16px;right:16px}
+    .hall{grid-template-columns:54px 1fr;column-gap:16px;padding:24px 20px}
+    .hall-index{font-size:42px}
+    .facts{grid-template-columns:1fr 1fr}
+    .footer-giant{font-size:10.5vw}
+    .section-head h2{font-size:31px}
+    .modal{padding:12px}
+    .modal-art{height:210px;min-height:210px}
+    .modal-meta{grid-template-columns:1fr}
+    .pano-viewport{height:62vh}
+    .pano-inner{width:1400px}
+    .live{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+    .reveal{opacity:1;transform:none}
+    #stars{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Цифровой музей — на главную">
+      <span class="brand-mark" aria-hidden="true">ЦМ</span>
+      <span class="brand-name">Цифровой музей<small>Digital Museum</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="#collection">Коллекция</a>
+      <a href="#halls">Залы</a>
+      <a href="#tour">Тур 360°</a>
+      <a href="#about">О проекте</a>
+    </nav>
+    <div class="nav-side">
+      <span class="live"><i></i>Открыто 24/7</span>
+      <a class="btn btn-mini" href="#collection">Войти в музей</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#collection">Коллекция <span>01</span></a>
+  <a href="#halls">Залы <span>02</span></a>
+  <a href="#tour">Тур 360° <span>03</span></a>
+  <a href="#about">О проекте <span>04</span></a>
+  <a class="btn btn-primary" href="#collection">Войти в музей</a>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow reveal"><i style="width:6px;height:6px;border-radius:50%;background:#5dffb4;display:inline-block"></i>Новая экспозиция · открыта 24/7</span>
+        <h1 class="reveal" style="--d:.06s">Музей,<br>который живёт<br><span class="grad-text">в цифре.</span></h1>
+        <p class="hero-sub reveal" style="--d:.12s">Генеративные скульптуры, нейроинсталляции и звуковые ландшафты — в одном пространстве, доступном из любой точки мира.</p>
+        <div class="hero-actions reveal" style="--d:.18s">
+          <a class="btn btn-primary" href="#collection">Смотреть экспонаты
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#tour">
+            <span class="play-dot" aria-hidden="true"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 0l8 5-8 5z"/></svg></span>
+            Тур 360°
+          </a>
+        </div>
+        <div class="hero-stats reveal" style="--d:.24s">
+          <div><strong>48</strong><span>экспонатов</span></div>
+          <div><strong>06</strong><span>залов</span></div>
+          <div><strong>24/7</strong><span>доступ</span></div>
+        </div>
+      </div>
+
+      <div class="hero-stage reveal" style="--d:.2s">
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="orbit" aria-hidden="true"></div>
+        <figure class="artifact" id="artifact" aria-label="Экспонат № 001 — Память воды, генеративная скульптура, 2026">
+          <svg viewBox="0 0 640 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <radialGradient id="hw-sky" cx="30%" cy="18%" r="95%">
+                <stop offset="0" stop-color="#0c2c4c"/>
+                <stop offset=".5" stop-color="#071427"/>
+                <stop offset="1" stop-color="#03060d"/>
+              </radialGradient>
+              <radialGradient id="hw-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#b7fbff" stop-opacity=".95"/>
+                <stop offset=".55" stop-color="#7ef0ff" stop-opacity=".4"/>
+                <stop offset="1" stop-color="#7ef0ff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hw-wave" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#7ef0ff" stop-opacity="0"/>
+                <stop offset=".3" stop-color="#7ef0ff"/>
+                <stop offset=".65" stop-color="#b28cff"/>
+                <stop offset="1" stop-color="#ff8ae2" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="hw-ring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#dffcff"/>
+                <stop offset=".5" stop-color="#7ef0ff"/>
+                <stop offset="1" stop-color="#b28cff"/>
+              </linearGradient>
+              <filter id="hw-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="34"/></filter>
+              <filter id="hw-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+            </defs>
+            <rect width="640" height="800" fill="url(#hw-sky)"/>
+            <ellipse cx="330" cy="220" rx="240" ry="180" fill="#2456d8" opacity=".42" filter="url(#hw-blur)"/>
+            <ellipse cx="500" cy="560" rx="210" ry="140" fill="#8b5cf6" opacity=".4" filter="url(#hw-blur)"/>
+            <circle cx="332" cy="300" r="212" fill="none" stroke="url(#hw-ring)" stroke-opacity=".5"/>
+            <circle cx="332" cy="300" r="212" fill="url(#hw-glow)" opacity=".18"/>
+            <circle cx="332" cy="300" r="150" fill="none" stroke="#b7f7ff" stroke-opacity=".22"/>
+            <circle cx="332" cy="300" r="104" fill="none" stroke="#b28cff" stroke-opacity=".35" stroke-dasharray="2 9"/>
+            <circle cx="332" cy="300" r="66" fill="url(#hw-glow)" opacity=".9" filter="url(#hw-blur-s)"/>
+            <circle cx="332" cy="300" r="26" fill="#eaffff" opacity=".95"/>
+            <g fill="none" stroke="url(#hw-wave)">
+              <path d="M-40 480 C 90 420 170 540 290 490 S 480 410 690 470" stroke-width="1.6"/>
+              <path d="M-40 516 C 100 456 180 576 300 526 S 490 446 690 506" stroke-width="1.3" opacity=".8"/>
+              <path d="M-40 552 C 110 492 190 612 310 562 S 500 482 690 542" stroke-width="1.1" opacity=".62"/>
+              <path d="M-40 588 C 120 528 200 648 320 598 S 510 518 690 578" stroke-width=".9" opacity=".45"/>
+              <path d="M-40 624 C 130 564 210 684 330 634 S 520 554 690 614" stroke-width=".8" opacity=".32"/>
+              <path d="M-40 660 C 140 600 220 720 340 670 S 530 590 690 650" stroke-width=".7" opacity=".22"/>
+            </g>
+            <g fill="none" stroke="#dffcff" stroke-opacity=".14">
+              <path d="M60 120c40 10 65 40 72 82"/>
+              <path d="M560 700c-46-8-78-30-92-68"/>
+              <path d="M90 700c30-16 44-40 48-78"/>
+            </g>
+            <g fill="#dffcff">
+              <circle cx="120" cy="180" r="1.7" opacity=".8"/>
+              <circle cx="540" cy="250" r="1.3" opacity=".6"/>
+              <circle cx="470" cy="140" r="1" opacity=".5"/>
+              <circle cx="210" cy="420" r="1.2" opacity=".5"/>
+              <circle cx="565" cy="455" r="1.6" opacity=".6"/>
+              <circle cx="85" cy="340" r="1" opacity=".4"/>
+            </g>
+          </svg>
+          <span class="artifact-live"><i></i>Live</span>
+          <figcaption class="artifact-plate">
+            <span><span class="no">Экспонат № 001</span><span class="ttl">Память воды</span></span>
+            <span class="yr">2026</span>
+          </figcaption>
+        </figure>
+        <div class="float-card" aria-hidden="true">
+          <span class="mini">
+            <svg viewBox="0 0 80 80" preserveAspectRatio="xMidYMid slice">
+              <defs><radialGradient id="fc-g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#9ff6ff"/><stop offset=".6" stop-color="#5b4bff"/><stop offset="1" stop-color="#120a2e"/></radialGradient></defs>
+              <rect width="80" height="80" fill="url(#fc-g)"/>
+              <circle cx="52" cy="30" r="16" fill="none" stroke="#dffcff" stroke-opacity=".65"/>
+              <circle cx="52" cy="30" r="6" fill="#eaffff"/>
+              <path d="M-5 62c18-9 28 6 44 0s26-6 46-2" fill="none" stroke="#dffcff" stroke-opacity=".7"/>
+            </svg>
+          </span>
+          <span><b>Память воды</b><span>генеративная скульптура</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <div class="ticker-set">
+        <span>Генеративное искусство</span><i>✦</i><span>Нейросети</span><i>✦</i><span>3D-панорамы</span><i>✦</i><span>Звуковые инсталляции</span><i>✦</i><span>Цифровой театр</span><i>✦</i><span>Искусство данных</span><i>✦</i>
+      </div>
+      <div class="ticker-set">
+        <span>Генеративное искусство</span><i>✦</i><span>Нейросети</span><i>✦</i><span>3D-панорамы</span><i>✦</i><span>Звуковые инсталляции</span><i>✦</i><span>Цифровой театр</span><i>✦</i><span>Искусство данных</span><i>✦</i>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLECTION -->
+  <section class="section" id="collection">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow reveal"><span class="num">01</span> Коллекция</span>
+          <h2 class="reveal" style="--d:.05s">Экспонаты, которых нет в реальности</h2>
+        </div>
+        <p class="reveal" style="--d:.1s">Каждый объект существует только в сети — и меняется каждый раз, когда вы на него смотрите. Выберите экспонат, чтобы рассмотреть его ближе.</p>
+      </div>
+
+      <div class="filters reveal" style="--d:.12s" role="group" aria-label="Фильтр коллекции">
+        <button class="filter active" data-filter="all">Все</button>
+        <button class="filter" data-filter="generative">Генеративное</button>
+        <button class="filter" data-filter="3d">3D</button>
+        <button class="filter" data-filter="sound">Звук</button>
+        <button class="filter" data-filter="ai">ИИ</button>
+      </div>
+
+      <div class="cards">
+        <!-- 1 -->
+        <button class="card reveal" data-cat="generative" data-exhibit="water" aria-haspopup="dialog">
+          <span class="card-art">
+            <span class="card-tag">Генеративное</span>
+            <span class="card-year">2026</span>
+            <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <radialGradient id="w1-sky" cx="28%" cy="12%" r="100%"><stop offset="0" stop-color="#0c2c4c"/><stop offset=".55" stop-color="#071426"/><stop offset="1" stop-color="#03060d"/></radialGradient>
+                <radialGradient id="w1-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#b7fbff" stop-opacity=".95"/><stop offset=".55" stop-color="#7ef0ff" stop-opacity=".38"/><stop offset="1" stop-color="#7ef0ff" stop-opacity="0"/></radialGradient>
+                <linearGradient id="w1-wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ef0ff" stop-opacity="0"/><stop offset=".3" stop-color="#7ef0ff"/><stop offset=".65" stop-color="#b28cff"/><stop offset="1" stop-color="#ff8ae2" stop-opacity="0"/></linearGradient>
+                <linearGradient id="w1-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dffcff"/><stop offset=".5" stop-color="#7ef0ff"/><stop offset="1" stop-color="#b28cff"/></linearGradient>
+                <filter id="w1-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+              </defs>
+              <rect width="640" height="440" fill="url(#w1-sky)"/>
+              <ellipse cx="330" cy="120" rx="230" ry="150" fill="#2456d8" opacity=".42" filter="url(#w1-blur)"/>
+              <ellipse cx="500" cy="340" rx="190" ry="120" fill="#8b5cf6" opacity=".4" filter="url(#w1-blur)"/>
+              <circle cx="340" cy="195" r="150" fill="none" stroke="url(#w1-ring)" stroke-opacity=".45"/>
+              <circle cx="340" cy="195" r="150" fill="url(#w1-glow)" opacity=".15"/>
+              <circle cx="340" cy="195" r="98" fill="none" stroke="#b7f7ff" stroke-opacity=".2"/>
+              <circle cx="340" cy="195" r="64" fill="none" stroke="#b28cff" stroke-opacity=".38" stroke-dasharray="2 8"/>
+              <circle cx="340" cy="195" r="34" fill="url(#w1-glow)" opacity=".9"/>
+              <circle cx="340" cy="195" r="13" fill="#eaffff" opacity=".95"/>
+              <g fill="none" stroke="url(#w1-wave)">
+                <path d="M-30 300 C 80 262 140 348 250 312 S 430 258 670 306" stroke-width="1.5"/>
+                <path d="M-30 328 C 90 290 150 376 260 340 S 440 286 670 334" stroke-width="1.2" opacity=".8"/>
+                <path d="M-30 356 C 100 318 160 404 270 368 S 450 314 670 362" stroke-width="1" opacity=".6"/>
+                <path d="M-30 384 C 110 346 170 432 280 396 S 460 342 670 390" stroke-width=".8" opacity=".42"/>
+              </g>
+              <g fill="#dffcff"><circle cx="120" cy="100" r="1.6" opacity=".7"/><circle cx="540" cy="80" r="1.2" opacity=".55"/><circle cx="490" cy="300" r="1.4" opacity=".5"/><circle cx="90" cy="250" r="1" opacity=".45"/></g>
+            </svg>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Память воды</span>
+            <span class="card-desc">Скульптура из света, которая повторяет форму волны — но никогда не повторяется.</span>
+            <span class="card-foot"><span>Свет и алгоритм</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </span>
+        </button>
+
+        <!-- 2 -->
+        <button class="card reveal" data-cat="3d" data-exhibit="city" aria-haspopup="dialog" style="--d:.05s">
+          <span class="card-art">
+            <span class="card-tag">3D</span>
+            <span class="card-year">2025</span>
+            <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="c2-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150b33"/><stop offset=".55" stop-color="#2b1155"/><stop offset="1" stop-color="#05030e"/></linearGradient>
+                <linearGradient id="c2-bld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#332a6d"/><stop offset="1" stop-color="#07050f"/></linearGradient>
+                <linearGradient id="c2-neon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ef0ff"/><stop offset="1" stop-color="#ff8ae2"/></linearGradient>
+                <radialGradient id="c2-moon" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe6fa"/><stop offset=".25" stop-color="#ff8ae2" stop-opacity=".75"/><stop offset="1" stop-color="#ff8ae2" stop-opacity="0"/></radialGradient>
+                <pattern id="c2-win" width="18" height="24" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="5" height="8" fill="#ffd28a" opacity=".5"/></pattern>
+                <filter id="c2-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+              </defs>
+              <rect width="640" height="440" fill="url(#c2-sky)"/>
+              <circle cx="470" cy="105" r="130" fill="url(#c2-moon)" opacity=".8" filter="url(#c2-blur)"/>
+              <circle cx="470" cy="105" r="26" fill="#ffe6fa" opacity=".9"/>
+              <g fill="#d7ccff"><circle cx="120" cy="70" r="1.3" opacity=".6"/><circle cx="220" cy="110" r="1" opacity=".45"/><circle cx="560" cy="180" r="1.2" opacity=".5"/><circle cx="370" cy="50" r="1.5" opacity=".55"/></g>
+              <g stroke="url(#c2-neon)" stroke-opacity=".3" fill="none">
+                <path d="M320 250 L60 440"/><path d="M320 250 L190 440"/><path d="M320 250 L320 440"/><path d="M320 250 L450 440"/><path d="M320 250 L580 440"/>
+                <path d="M80 410h480" opacity=".6"/><path d="M140 370h360" opacity=".5"/><path d="M200 330h240" opacity=".4"/>
+              </g>
+              <g fill="url(#c2-bld)" stroke="#8f7bff" stroke-opacity=".3">
+                <rect x="58" y="230" width="64" height="210"/><rect x="136" y="170" width="48" height="270"/>
+                <rect x="198" y="245" width="74" height="195"/><rect x="286" y="195" width="58" height="245"/>
+                <rect x="360" y="250" width="80" height="190"/><rect x="454" y="165" width="54" height="275"/>
+                <rect x="522" y="225" width="72" height="215"/>
+              </g>
+              <g fill="url(#c2-win)">
+                <rect x="58" y="230" width="64" height="210"/><rect x="136" y="170" width="48" height="270"/>
+                <rect x="198" y="245" width="74" height="195"/><rect x="286" y="195" width="58" height="245"/>
+                <rect x="360" y="250" width="80" height="190"/><rect x="454" y="165" width="54" height="275"/>
+                <rect x="522" y="225" width="72" height="215"/>
+              </g>
+              <g fill="url(#c2-neon)" opacity=".8">
+                <rect x="142" y="178" width="36" height="2"/><rect x="292" y="204" width="46" height="2"/>
+                <rect x="460" y="174" width="42" height="2"/><rect x="205" y="252" width="60" height="2"/>
+              </g>
+              <rect y="400" width="640" height="40" fill="#ff8ae2" opacity=".1" filter="url(#c2-blur)"/>
+            </svg>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Нейрогород</span>
+            <span class="card-desc">Город, который перестраивает себя каждую ночь: кварталы рождаются из шума.</span>
+            <span class="card-foot"><span>Виртуальная архитектура</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </span>
+        </button>
+
+        <!-- 3 -->
+        <button class="card reveal" data-cat="generative" data-exhibit="garden" aria-haspopup="dialog" style="--d:.1s">
+          <span class="card-art">
+            <span class="card-tag">Генеративное</span>
+            <span class="card-year">2026</span>
+            <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <radialGradient id="g3-bg" cx="30%" cy="20%" r="95%"><stop offset="0" stop-color="#06231d"/><stop offset=".55" stop-color="#04100f"/><stop offset="1" stop-color="#020607"/></radialGradient>
+                <linearGradient id="g3-stem" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1bd3a8" stop-opacity=".2"/><stop offset=".5" stop-color="#5cf2c5"/><stop offset="1" stop-color="#b28cff"/></linearGradient>
+                <radialGradient id="g3-fruit" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#dffcff"/><stop offset=".4" stop-color="#7ef0ff"/><stop offset="1" stop-color="#7ef0ff" stop-opacity="0"/></radialGradient>
+                <filter id="g3-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+              </defs>
+              <rect width="640" height="440" fill="url(#g3-bg)"/>
+              <ellipse cx="420" cy="120" rx="220" ry="140" fill="#0d8f72" opacity=".28" filter="url(#g3-blur)"/>
+              <ellipse cx="140" cy="340" rx="200" ry="120" fill="#7c5cff" opacity=".18" filter="url(#g3-blur)"/>
+              <g fill="none" stroke="url(#g3-stem)" stroke-linecap="round">
+                <path d="M120 470 C 146 350 110 260 164 172 C 196 118 244 104 258 48" stroke-width="1.7"/>
+                <path d="M226 470 C 236 390 286 342 274 252 C 266 192 314 176 336 118" stroke-width="1.5"/>
+                <path d="M330 470 C 326 380 386 336 372 258 C 360 196 418 176 442 112" stroke-width="1.6"/>
+                <path d="M452 470 C 448 400 500 356 494 290 C 490 236 534 222 552 170" stroke-width="1.3"/>
+                <path d="M552 470 C 556 420 590 396 588 350" stroke-width="1.1"/>
+              </g>
+              <g fill="#0fd6a5" opacity=".28" stroke="#5cf2c5" stroke-opacity=".55">
+                <ellipse cx="156" cy="236" rx="30" ry="10" transform="rotate(-38 156 236)"/>
+                <ellipse cx="208" cy="300" rx="26" ry="8" transform="rotate(32 208 300)"/>
+                <ellipse cx="300" cy="226" rx="32" ry="10" transform="rotate(-30 300 226)"/>
+                <ellipse cx="410" cy="296" rx="30" ry="9" transform="rotate(26 410 296)"/>
+                <ellipse cx="476" cy="220" rx="24" ry="8" transform="rotate(-34 476 220)"/>
+                <ellipse cx="540" cy="330" rx="26" ry="8" transform="rotate(30 540 330)"/>
+              </g>
+              <g>
+                <circle cx="258" cy="52" r="34" fill="url(#g3-fruit)" opacity=".9"/>
+                <circle cx="336" cy="120" r="26" fill="url(#g3-fruit)" opacity=".75"/>
+                <circle cx="442" cy="114" r="30" fill="url(#g3-fruit)" opacity=".8"/>
+                <circle cx="552" cy="172" r="22" fill="url(#g3-fruit)" opacity=".65"/>
+                <circle cx="588" cy="350" r="18" fill="url(#g3-fruit)" opacity=".55"/>
+              </g>
+              <g fill="#dffcff"><circle cx="90" cy="150" r="1.5" opacity=".55"/><circle cx="500" cy="70" r="1.2" opacity=".5"/><circle cx="560" cy="260" r="1.4" opacity=".45"/><circle cx="240" cy="390" r="1.1" opacity=".4"/></g>
+            </svg>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Сад алгоритмов</span>
+            <span class="card-desc">Растения, которые растут по законам случайности: у каждого посетителя свои.</span>
+            <span class="card-foot"><span>Интерактивная инсталляция</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </span>
+        </button>
+
+        <!-- 4 -->
+        <button class="card reveal" data-cat="sound" data-exhibit="echo" aria-haspopup="dialog">
+          <span class="card-art">
+            <span class="card-tag">Звук</span>
+            <span class="card-year">2024</span>
+            <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <radialGradient id="e4-bg" cx="50%" cy="42%" r="80%"><stop offset="0" stop-color="#2b1810"/><stop offset=".55" stop-color="#130e12"/><stop offset="1" stop-color="#07070c"/></radialGradient>
+                <radialGradient id="e4-core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".45" stop-color="#ffb27e"/><stop offset="1" stop-color="#ffb27e" stop-opacity="0"/></radialGradient>
+                <linearGradient id="e4-wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7d8"/><stop offset=".5" stop-color="#ffb27e"/><stop offset="1" stop-color="#ff8ae2"/></linearGradient>
+                <filter id="e4-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+              </defs>
+              <rect width="640" height="440" fill="url(#e4-bg)"/>
+              <circle cx="320" cy="205" r="170" fill="#ff9d5c" opacity=".14" filter="url(#e4-blur)"/>
+              <g fill="none" stroke="#ffb27e">
+                <circle cx="320" cy="205" r="46" stroke-opacity=".85" stroke-width="1.6"/>
+                <circle cx="320" cy="205" r="78" stroke-opacity=".55" stroke-width="1.3"/>
+                <circle cx="320" cy="205" r="112" stroke-opacity=".4" stroke-width="1.1"/>
+                <circle cx="320" cy="205" r="148" stroke-opacity=".26" stroke-width="1"/>
+                <circle cx="320" cy="205" r="188" stroke-opacity=".16" stroke-width=".9" stroke-dasharray="2 10"/>
+                <circle cx="320" cy="205" r="230" stroke-opacity=".09" stroke-width=".8"/>
+              </g>
+              <circle cx="320" cy="205" r="30" fill="url(#e4-core)" opacity=".9" filter="url(#e4-blur)"/>
+              <circle cx="320" cy="205" r="9" fill="#fff0df"/>
+              <g stroke="#6ee7d8" stroke-opacity=".4" stroke-width="1">
+                <path d="M60 205h70M510 205h70" stroke-dasharray="1 7"/>
+              </g>
+              <g fill="none" stroke="url(#e4-wave)" stroke-width="1.6" stroke-linecap="round">
+                <path d="M40 360h24l10-18 12 40 14-64 16 78 16-44 18 22 16-52 18 66 16-34 18 18 16-58 18 84 16-48 18 26 16-36 18 66 16-52 18 20 16-30 18 54 16-36 18 12 16-20 18 34 16-24 18 10 16-14" opacity=".9"/>
+              </g>
+              <g fill="#ffb27e" opacity=".55"><circle cx="150" cy="100" r="1.4"/><circle cx="500" cy="90" r="1.1"/><circle cx="560" cy="280" r="1.3"/><circle cx="100" cy="300" r="1"/></g>
+              <g fill="none" stroke="#ffb27e" stroke-opacity=".22"><path d="M40 385h560" stroke-dasharray="2 10"/></g>
+            </svg>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Эхо цеха</span>
+            <span class="card-desc">Звук старого завода, восстановленный нейросетью по обрывкам записей.</span>
+            <span class="card-foot"><span>Звуковой ландшафт</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </span>
+        </button>
+
+        <!-- 5 -->
+        <button class="card reveal" data-cat="ai" data-exhibit="icon" aria-haspopup="dialog" style="--d:.05s">
+          <span class="card-art">
+            <span class="card-tag">ИИ</span>
+            <span class="card-year">2026</span>
+            <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <radialGradient id="i5-bg" cx="50%" cy="38%" r="80%"><stop offset="0" stop-color="#241044"/><stop offset=".55" stop-color="#100a22"/><stop offset="1" stop-color="#05040b"/></radialGradient>
+                <linearGradient id="i5-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".45" stop-color="#ffb45c"/><stop offset="1" stop-color="#b28cff"/></linearGradient>
+                <linearGradient id="i5-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a72"/><stop offset="1" stop-color="#0c0820"/></linearGradient>
+                <radialGradient id="i5-halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+                <filter id="i5-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+              </defs>
+              <rect width="640" height="440" fill="url(#i5-bg)"/>
+              <circle cx="320" cy="200" r="180" fill="url(#i5-halo)" opacity=".5" filter="url(#i5-blur)"/>
+              <circle cx="320" cy="200" r="128" fill="none" stroke="url(#i5-gold)" stroke-opacity=".55" stroke-width="1.2"/>
+              <circle cx="320" cy="200" r="160" fill="none" stroke="#b28cff" stroke-opacity=".28" stroke-dasharray="2 10"/>
+              <g stroke="url(#i5-gold)" stroke-opacity=".5" stroke-width="1.2">
+                <path d="M320 28v26M320 346v26M148 200h26M466 200h26M198 78l18 18M424 304l18 18M442 78l-18 18M216 304l-18 18"/>
+              </g>
+              <g fill="url(#i5-face)" stroke="url(#i5-gold)" stroke-opacity=".8" stroke-width="1.2">
+                <path d="M320 92 L404 160 L380 296 L260 296 L236 160 Z"/>
+                <path d="M290 168 L318 156 L296 232 Z" opacity=".9" fill="#141031"/>
+                <path d="M350 168 L322 156 L344 232 Z" opacity=".9" fill="#141031"/>
+                <path d="M262 268 L378 268 L356 306 L284 306 Z" opacity=".7" fill="#141031"/>
+              </g>
+              <g fill="#ffd9a0">
+                <ellipse cx="303" cy="186" rx="14" ry="6" opacity=".85"/>
+                <ellipse cx="337" cy="186" rx="14" ry="6" opacity=".85"/>
+                <circle cx="303" cy="186" r="2.6" fill="#fff6e2"/>
+                <circle cx="337" cy="186" r="2.6" fill="#fff6e2"/>
+              </g>
+              <path d="M296 236h48" stroke="#ffd9a0" stroke-opacity=".6" stroke-width="1.4"/>
+              <g fill="none" stroke="#7ef0ff" stroke-opacity=".4" stroke-width="1">
+                <path d="M212 100l-26-14M428 100l26-14M212 300l-26 14M428 300l26 14"/>
+              </g>
+              <g fill="#dffcff"><circle cx="130" cy="240" r="1.3" opacity=".6"/><circle cx="512" cy="256" r="1.5" opacity=".55"/><circle cx="470" cy="120" r="1" opacity=".5"/><circle cx="160" cy="130" r="1.1" opacity=".45"/></g>
+            </svg>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Кибер-икона</span>
+            <span class="card-desc">Образ, собранный из тысяч цифровых фрагментов и заново обретённый в сети.</span>
+            <span class="card-foot"><span>Нейросетевое искусство</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </span>
+        </button>
+
+        <!-- 6 -->
+        <button class="card reveal" data-cat="3d" data-exhibit="north" aria-haspopup="dialog" style="--d:.1s">
+          <span class="card-art">
+            <span class="card-tag">3D</span>
+            <span class="card-year">2025</span>
+            <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="n6-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03142b"/><stop offset=".55" stop-color="#071b3a"/><stop offset="1" stop-color="#02060f"/></linearGradient>
+                <linearGradient id="n6-aur1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7d8" stop-opacity="0"/><stop offset=".4" stop-color="#6ee7d8"/><stop offset=".7" stop-color="#7ef0ff"/><stop offset="1" stop-color="#b28cff" stop-opacity="0"/></linearGradient>
+                <linearGradient id="n6-aur2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b28cff" stop-opacity="0"/><stop offset=".5" stop-color="#b28cff"/><stop offset="1" stop-color="#6ee7d8" stop-opacity="0"/></linearGradient>
+                <linearGradient id="n6-mount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d38"/><stop offset="1" stop-color="#02050b"/></linearGradient>
+                <radialGradient id="n6-ref" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6ee7d8" stop-opacity=".35"/><stop offset="1" stop-color="#6ee7d8" stop-opacity="0"/></radialGradient>
+                <filter id="n6-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+                <filter id="n6-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+              </defs>
+              <rect width="640" height="440" fill="url(#n6-sky)"/>
+              <g filter="url(#n6-blur)">
+                <path d="M-40 190 C 120 40 240 260 400 90 C 480 25 590 120 700 60" fill="none" stroke="url(#n6-aur1)" stroke-width="56" opacity=".55"/>
+                <path d="M-30 120 C 140 210 280 20 440 150 C 530 220 620 150 700 190" fill="none" stroke="url(#n6-aur2)" stroke-width="40" opacity=".35"/>
+                <path d="M-20 260 C 160 150 300 300 480 190 C 560 145 640 210 700 180" fill="none" stroke="#7ef0ff" stroke-width="24" opacity=".2"/>
+              </g>
+              <g filter="url(#n6-blur-s)" opacity=".8">
+                <path d="M-40 190 C 120 40 240 260 400 90 C 480 25 590 120 700 60" fill="none" stroke="url(#n6-aur1)" stroke-width="12"/>
+              </g>
+              <g fill="#dffcff">
+                <circle cx="90" cy="80" r="1.4" opacity=".8"/><circle cx="180" cy="50" r="1" opacity=".5"/>
+                <circle cx="310" cy="70" r="1.2" opacity=".65"/><circle cx="480" cy="45" r="1.5" opacity=".75"/>
+                <circle cx="560" cy="100" r="1" opacity=".5"/><circle cx="250" cy="150" r="1.1" opacity=".5"/>
+                <circle cx="600" cy="250" r="1.2" opacity=".45"/><circle cx="60" cy="300" r="1" opacity=".35"/>
+              </g>
+              <g>
+                <path d="M0 380 L92 250 L170 330 L250 220 L340 340 L430 235 L520 330 L600 270 L640 310 L640 440 L0 440 Z" fill="url(#n6-mount)"/>
+                <path d="M0 380 L92 250 L170 330 L250 220 L340 340 L430 235 L520 330 L600 270 L640 310" fill="none" stroke="#8ab8ff" stroke-opacity=".25"/>
+                <path d="M250 220 L282 265 L250 258 L232 272 Z" fill="#cfe3ff" opacity=".35"/>
+                <path d="M430 235 L462 278 L432 270 L414 284 Z" fill="#cfe3ff" opacity=".3"/>
+                <path d="M92 250 L118 288 L94 280 L76 292 Z" fill="#cfe3ff" opacity=".22"/>
+              </g>
+              <ellipse cx="320" cy="405" rx="280" ry="50" fill="url(#n6-ref)"/>
+              <path d="M0 410 C 130 390 210 430 330 412 S 540 388 640 410" fill="none" stroke="#6ee7d8" stroke-opacity=".35"/>
+            </svg>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Свет Севера</span>
+            <span class="card-desc">Полярное сияние, которое можно обойти вокруг — если хватит смелости.</span>
+            <span class="card-foot"><span>Панорамная 3D-сцена</span><span class="arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALLS -->
+  <section class="section" id="halls" style="padding-top:30px">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow reveal"><span class="num">02</span> Залы</span>
+          <h2 class="reveal" style="--d:.05s">Три пространства — один музей</h2>
+        </div>
+        <p class="reveal" style="--d:.1s">Экспозиция собрана так, чтобы зритель прошёл путь от алгоритма к образу: от чистой формы до нового мифа.</p>
+      </div>
+      <div class="halls">
+        <article class="hall reveal">
+          <span class="hall-index">01</span>
+          <h3>Зал «Поток»</h3>
+          <p>Генеративное искусство и алгоритмические формы, которые никогда не повторяются.</p>
+          <div class="hall-meta"><span><i class="dot"></i>Генеративное</span><b>14 экспонатов</b></div>
+        </article>
+        <article class="hall reveal" style="--d:.06s">
+          <span class="hall-index">02</span>
+          <h3>Зал «Синтез»</h3>
+          <p>Нейросети, звук и интерактивные инсталляции на стыке человека и машины.</p>
+          <div class="hall-meta"><span><i class="dot"></i>ИИ · Звук</span><b>18 экспонатов</b></div>
+        </article>
+        <article class="hall reveal" style="--d:.12s">
+          <span class="hall-index">03</span>
+          <h3>Зал «Пространство»</h3>
+          <p>3D-сканы, панорамы и виртуальная архитектура для медленного созерцания.</p>
+          <div class="hall-meta"><span><i class="dot"></i>3D · Панорамы</span><b>16 экспонатов</b></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOUR -->
+  <section class="section" id="tour" style="padding-top:40px">
+    <div class="wrap">
+      <div class="tour reveal" id="tourCard" role="button" tabindex="0" aria-label="Открыть панорамный тур по музею">
+        <div class="tour-art" aria-hidden="true">
+          <svg viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="tt-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03142b"/><stop offset=".6" stop-color="#071b3a"/><stop offset="1" stop-color="#02060f"/></linearGradient>
+              <linearGradient id="tt-aur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7d8" stop-opacity="0"/><stop offset=".35" stop-color="#6ee7d8"/><stop offset=".65" stop-color="#b28cff"/><stop offset="1" stop-color="#ff8ae2" stop-opacity="0"/></linearGradient>
+              <linearGradient id="tt-mount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d38"/><stop offset="1" stop-color="#02050b"/></linearGradient>
+              <linearGradient id="tt-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061024"/><stop offset="1" stop-color="#02040a"/></linearGradient>
+              <filter id="tt-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+              <filter id="tt-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+              <radialGradient id="tt-hall" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7ef0ff" stop-opacity=".5"/><stop offset="1" stop-color="#7ef0ff" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="1400" height="700" fill="url(#tt-sky)"/>
+            <g filter="url(#tt-blur)">
+              <path d="M-100 260 C 180 60 360 360 660 130 C 900 0 1080 260 1500 100" fill="none" stroke="url(#tt-aur)" stroke-width="90" opacity=".5"/>
+              <path d="M-80 160 C 200 300 420 40 760 230 C 1000 340 1220 160 1500 300" fill="none" stroke="#7ef0ff" stroke-width="50" opacity=".2"/>
+            </g>
+            <g fill="#dffcff">
+              <circle cx="180" cy="100" r="1.6" opacity=".7"/><circle cx="420" cy="70" r="1.2" opacity=".5"/>
+              <circle cx="700" cy="120" r="1.4" opacity=".6"/><circle cx="980" cy="60" r="1" opacity=".5"/>
+              <circle cx="1220" cy="150" r="1.5" opacity=".65"/><circle cx="850" cy="250" r="1" opacity=".4"/>
+            </g>
+            <path d="M0 470 L140 330 L250 430 L380 300 L520 450 L660 320 L790 440 L930 315 L1060 430 L1200 330 L1320 420 L1400 380 L1400 700 L0 700 Z" fill="url(#tt-mount)"/>
+            <path d="M0 470 L140 330 L250 430 L380 300 L520 450 L660 320 L790 440 L930 315 L1060 430 L1200 330 L1320 420 L1400 380" fill="none" stroke="#8ab8ff" stroke-opacity=".22"/>
+            <g stroke="#7ef0ff" stroke-opacity=".18" fill="none">
+              <path d="M700 470 L560 700M700 470 L700 700M700 470 L840 700"/>
+              <path d="M600 620h200M650 560h100"/>
+            </g>
+            <rect y="480" width="1400" height="220" fill="url(#tt-floor)"/>
+            <ellipse cx="700" cy="560" rx="340" ry="120" fill="url(#tt-hall)" opacity=".35" filter="url(#tt-blur-s)"/>
+            <g opacity=".9">
+              <path d="M260 700 L320 480 L420 480 L380 700 Z" fill="#03101f" stroke="#7ef0ff" stroke-opacity=".25"/>
+              <path d="M1020 700 L1080 480 L1180 480 L1140 700 Z" fill="#03101f" stroke="#7ef0ff" stroke-opacity=".25"/>
+              <circle cx="340" cy="600" r="18" fill="none" stroke="#7ef0ff" stroke-opacity=".4"/>
+              <circle cx="1100" cy="600" r="18" fill="none" stroke="#b28cff" stroke-opacity=".4"/>
+            </g>
+          </svg>
+        </div>
+        <span class="tour-badge"><i></i>Панорама · 360°</span>
+        <div class="tour-copy">
+          <div>
+            <span class="eyebrow">Прогулка без границ</span>
+            <h2>Один клик — и вы внутри музея</h2>
+            <p>Потяните панораму в сторону, чтобы осмотреться. Начните с зала «Свет Севера».</p>
+          </div>
+          <span class="tour-btn" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.5v13l10-6.5z"/></svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section about" id="about">
+    <div class="wrap about-grid">
+      <div>
+        <span class="eyebrow reveal"><span class="num">03</span> О проекте</span>
+        <h2 class="reveal" style="--d:.05s">Музей без стен, часов и границ</h2>
+        <div class="about-quote reveal" style="--d:.14s">
+          <p>«Мы не храним объекты — мы храним доступ к ним. Цифровой музей существует ровно столько, сколько существует сеть».</p>
+          <span>Команда музея · 2026</span>
+        </div>
+      </div>
+      <div class="about-copy reveal" style="--d:.1s">
+        <p>Цифровой музей собирает художников, работающих на стыке кода и искусства. Здесь нет очередей и закрытых фондов: любой экспонат можно рассмотреть вблизи — в любое время и с любого устройства.</p>
+        <p>Экспозиция обновляется каждые две недели: генеративные работы дополняются новыми состояниями, а 3D-залы получают продолжение. Вход всегда бесплатный.</p>
+        <div class="facts">
+          <div class="fact"><b>48</b><span>работ в открытом доступе</span></div>
+          <div class="fact"><b>12</b><span>художников и студий</span></div>
+          <div class="fact"><b>0 ₽</b><span>стоимость входа</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Цифровой музей — на главную">
+          <span class="brand-mark" aria-hidden="true">ЦМ</span>
+          <span class="brand-name">Цифровой музей<small>Digital Museum</small></span>
+        </a>
+        <p>Онлайн-пространство цифрового искусства. Открыто круглосуточно, вход свободный.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Навигация</h4>
+        <ul>
+          <li><a href="#collection">Коллекция</a></li>
+          <li><a href="#halls">Залы</a></li>
+          <li><a href="#tour">Тур 360°</a></li>
+          <li><a href="#about">О проекте</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Коллекция</h4>
+        <ul>
+          <li><a href="#collection">Генеративное</a></li>
+          <li><a href="#collection">3D и панорамы</a></li>
+          <li><a href="#collection">Звук</a></li>
+          <li><a href="#collection">ИИ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Связь</h4>
+        <ul>
+          <li><a href="#">Telegram <span>↗</span></a></li>
+          <li><a href="#">VK <span>↗</span></a></li>
+          <li><a href="https://github.com/digitalmuseum" id="githubLink" target="_blank" rel="noopener">GitHub <span>↗</span></a></li>
+          <li><a href="mailto:hello@digitalmuseum.example">Почта <span>↗</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-giant" aria-hidden="true">ЦИФРОВОЙ МУЗЕЙ</div>
+    <div class="footer-bottom">
+      <span>© 2026 Цифровой музей. Все экспонаты существуют только в сети.</span>
+      <span>Сделано с любовью к искусству и коду · <a href="#top">Наверх ↑</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- EXHIBIT MODAL -->
+<div class="modal" id="exhibitModal" role="dialog" aria-modal="true" aria-labelledby="exhibitTitle" aria-hidden="true">
+  <div class="modal-panel">
+    <button class="modal-close" data-close aria-label="Закрыть">
+      <svg viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="modal-art" id="exhibitArt"></div>
+    <div class="modal-body">
+      <span class="modal-kicker" id="exhibitKicker">Генеративное · 2026</span>
+      <h3 id="exhibitTitle">Память воды</h3>
+      <p class="modal-desc" id="exhibitDesc"></p>
+      <dl class="modal-meta">
+        <div><dt>Техника</dt><dd id="exhibitTech">Свет, генеративный код</dd></div>
+        <div><dt>Зал</dt><dd id="exhibitHall">Зал «Поток»</dd></div>
+      </dl>
+      <div class="modal-actions">
+        <button class="save-btn" id="saveBtn" aria-pressed="false">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 14s-5.3-3.1-5.3-7A3 3 0 018 4.6 3 3 0 0113.3 7c0 3.9-5.3 7-5.3 7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <span>Сохранить экспонат</span>
+        </button>
+        <button class="btn btn-ghost" data-close style="border-radius:999px;padding:13px 18px;font-size:12px">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOUR MODAL -->
+<div class="modal tour-modal" id="tourModal" role="dialog" aria-modal="true" aria-labelledby="panoLabel" aria-hidden="true">
+  <div class="modal-panel">
+    <button class="modal-close" data-close aria-label="Закрыть панораму">
+      <svg viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="pano-title" id="panoLabel"><b>Свет Севера</b><span>Зал «Пространство»</span></div>
+    <div class="pano-viewport" id="panoViewport">
+      <div class="pano-inner" aria-hidden="true">
+        <svg viewBox="0 0 2100 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="p9-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03142b"/><stop offset=".6" stop-color="#071b3a"/><stop offset="1" stop-color="#02060f"/></linearGradient>
+            <linearGradient id="p9-aur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7d8" stop-opacity="0"/><stop offset=".3" stop-color="#6ee7d8"/><stop offset=".6" stop-color="#b28cff"/><stop offset=".8" stop-color="#7ef0ff"/><stop offset="1" stop-color="#ff8ae2" stop-opacity="0"/></linearGradient>
+            <linearGradient id="p9-mount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d38"/><stop offset="1" stop-color="#02050b"/></linearGradient>
+            <radialGradient id="p9-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6ee7d8" stop-opacity=".4"/><stop offset="1" stop-color="#6ee7d8" stop-opacity="0"/></radialGradient>
+            <filter id="p9-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+            <filter id="p9-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+          </defs>
+          <rect width="2100" height="900" fill="url(#p9-sky)"/>
+          <g filter="url(#p9-blur)">
+            <path d="M-100 300 C 300 40 600 420 1050 150 C 1450 -20 1750 300 2200 120" fill="none" stroke="url(#p9-aur)" stroke-width="120" opacity=".55"/>
+            <path d="M-100 180 C 350 380 700 20 1150 300 C 1550 460 1850 180 2200 360" fill="none" stroke="#7ef0ff" stroke-width="60" opacity=".18"/>
+          </g>
+          <g filter="url(#p9-blur-s)" opacity=".85">
+            <path d="M-100 300 C 300 40 600 420 1050 150 C 1450 -20 1750 300 2200 120" fill="none" stroke="url(#p9-aur)" stroke-width="22"/>
+          </g>
+          <g fill="#dffcff">
+            <circle cx="200" cy="120" r="1.7" opacity=".7"/><circle cx="520" cy="80" r="1.2" opacity=".5"/><circle cx="780" cy="190" r="1.5" opacity=".65"/><circle cx="1100" cy="70" r="1.1" opacity=".5"/><circle cx="1380" cy="180" r="1.6" opacity=".6"/><circle cx="1700" cy="90" r="1.2" opacity=".55"/><circle cx="1950" cy="220" r="1.4" opacity=".6"/><circle cx="910" cy="320" r="1" opacity=".4"/>
+          </g>
+          <path d="M0 620 L200 430 L360 570 L560 380 L760 600 L980 420 L1180 580 L1400 400 L1600 570 L1810 420 L2000 550 L2100 500 L2100 900 L0 900 Z" fill="url(#p9-mount)"/>
+          <path d="M0 620 L200 430 L360 570 L560 380 L760 600 L980 420 L1180 580 L1400 400 L1600 570 L1810 420 L2000 550 L2100 500" fill="none" stroke="#8ab8ff" stroke-opacity=".22"/>
+          <g fill="#cfe3ff" opacity=".3">
+            <path d="M560 380 L610 452 L562 440 L536 458 Z"/><path d="M980 420 L1026 486 L984 476 L960 490 Z"/><path d="M1400 400 L1448 470 L1404 458 L1378 474 Z"/><path d="M200 430 L244 494 L204 484 L180 496 Z"/>
+          </g>
+          <ellipse cx="1050" cy="800" rx="620" ry="110" fill="url(#p9-glow)" opacity=".4"/>
+          <path d="M0 790 C 300 750 520 820 830 780 S 1400 740 1700 790 S 2000 770 2100 780" fill="none" stroke="#6ee7d8" stroke-opacity=".3"/>
+          <g stroke="#7ef0ff" stroke-opacity=".14" fill="none">
+            <path d="M1050 620 L850 900M1050 620 L1050 900M1050 620 L1250 900"/>
+            <path d="M900 820h300M960 750h180"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="pano-hint">Перетащите панораму, чтобы осмотреться ↔</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+  /* header */
+  const header = $(".site-header");
+  const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 24);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive:true });
+
+  /* mobile menu */
+  const burger = $("#burger");
+  const menu = $("#mobile-menu");
+  const setMenu = (open) => {
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+    menu.classList.toggle("open", open);
+  };
+  burger.addEventListener("click", () => setMenu(burger.getAttribute("aria-expanded") !== "true"));
+  $$("#mobile-menu a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+  /* reveal on scroll */
+  if ("IntersectionObserver" in window && !prefersReduced) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+    $$(".reveal").forEach(el => io.observe(el));
+  } else {
+    $$(".reveal").forEach(el => el.classList.add("in"));
+  }
+
+  /* hero spotlight */
+  const hero = $(".hero");
+  if (hero && window.matchMedia("(pointer:fine)").matches && !prefersReduced) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+      hero.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+    });
+  }
+
+  /* artifact tilt */
+  const artifact = $("#artifact");
+  if (artifact && window.matchMedia("(pointer:fine)").matches && !prefersReduced) {
+    let raf = null;
+    const stage = artifact.closest(".hero-stage");
+    stage.addEventListener("pointermove", (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        const r = stage.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - .5;
+        const py = (e.clientY - r.top) / r.height - .5;
+        artifact.style.transform = `rotate(2.5deg) rotateY(${px * 9}deg) rotateX(${ -py * 9}deg)`;
+        raf = null;
+      });
+    });
+    stage.addEventListener("pointerleave", () => {
+      artifact.style.transform = "rotate(2.5deg)";
+    });
+  }
+
+  /* stars canvas */
+  const canvas = $("#stars");
+  if (canvas && !prefersReduced) {
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let stars = [];
+    const make = () => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      w = rect.width; h = rect.height;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(90, Math.round(w * h / 16000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.4 + .3,
+        vy: (Math.random() * .16 + .03) * (Math.random() > .5 ? 1 : -1),
+        vx: (Math.random() - .5) * .06,
+        a: Math.random() * .5 + .15,
+        tw: Math.random() * Math.PI * 2
+      }));
+    };
+    let running = true, last = performance.now();
+    const draw = (now) => {
+      if (!running) return;
+      const dt = Math.min(48, now - last); last = now;
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        s.x += s.vx * dt * .06; s.y += s.vy * dt * .06;
+        s.tw += dt * .001;
+        if (s.y < -4) s.y = h + 4;
+        if (s.y > h + 4) s.y = -4;
+        if (s.x < -4) s.x = w + 4;
+        if (s.x > w + 4) s.x = -4;
+        const alpha = s.a * (.55 + .45 * Math.sin(s.tw));
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(190,235,255,${alpha.toFixed(3)})`;
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    };
+    make();
+    requestAnimationFrame(draw);
+    window.addEventListener("resize", () => { dpr = Math.min(window.devicePixelRatio || 1, 2); make(); }, { passive:true });
+    document.addEventListener("visibilitychange", () => {
+      running = !document.hidden;
+      if (running) { last = performance.now(); requestAnimationFrame(draw); }
+    });
+  }
+
+  /* exhibit data */
+  const EXHIBITS = {
+    water: {
+      title: "Память воды", cat: "Генеративное", year: "2026",
+      tech: "Свет, генеративный код", hall: "Зал «Поток»",
+      desc: "Скульптура из света, которая повторяет форму волны — но никогда не повторяется. Алгоритм читает движение зрителя и заново собирает поверхность воды: каждый визит оставляет в ней новый след."
+    },
+    city: {
+      title: "Нейрогород", cat: "3D", year: "2025",
+      tech: "Процедурная 3D-графика", hall: "Зал «Пространство»",
+      desc: "Город, который перестраивает себя каждую ночь: кварталы рождаются из шума и исчезают, как только к ним приближается камера. Здесь нет постоянной архитектуры — только процесс."
+    },
+    garden: {
+      title: "Сад алгоритмов", cat: "Генеративное", year: "2026",
+      tech: "Интерактивные вычисления", hall: "Зал «Поток»",
+      desc: "Растения, которые растут по законам случайности. Каждое открытие инсталляции создаёт новый сад: форма стеблей, листьев и плодов зависит от времени суток и количества посетителей."
+    },
+    echo: {
+      title: "Эхо цеха", cat: "Звук", year: "2024",
+      tech: "Звук, нейросетевая реставрация", hall: "Зал «Синтез»",
+      desc: "Звук старого завода, восстановленный нейросетью по обрывкам записей. Каждый динамик воспроизводит свой слой времени: от гула машин до шагов последней смены."
+    },
+    icon: {
+      title: "Кибер-икона", cat: "ИИ", year: "2026",
+      tech: "Нейросети, цифровая живопись", hall: "Зал «Синтез»",
+      desc: "Образ, собранный из тысяч цифровых фрагментов и заново обретённый в сети. Модель училась на истории иконописи, чтобы создать образ, которого никогда не существовало."
+    },
+    north: {
+      title: "Свет Севера", cat: "3D", year: "2025",
+      tech: "Панорамная 3D-сцена", hall: "Зал «Пространство»",
+      desc: "Полярное сияние, которое можно обойти вокруг — если хватит смелости. Сцена построена из сотен слоёв света, и с каждой точки обзора открывается новый рисунок."
+    }
+  };
+
+  /* filters */
+  $$(".filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      $$(".filter").forEach(b => b.classList.toggle("active", b === btn));
+      const f = btn.dataset.filter;
+      $$(".card").forEach(card => {
+        card.classList.toggle("hidden", f !== "all" && card.dataset.cat !== f);
+      });
+    });
+  });
+
+  /* modal helpers */
+  const modal = $("#exhibitModal");
+  const tourModal = $("#tourModal");
+  let lastFocus = null;
+  const lock = () => document.body.style.overflow = "hidden";
+  const unlock = () => document.body.style.overflow = "";
+  const openModal = (m) => {
+    lastFocus = document.activeElement;
+    m.classList.add("open");
+    m.setAttribute("aria-hidden", "false");
+    lock();
+    const focusable = m.querySelector(".modal-close");
+    if (focusable) focusable.focus({ preventScroll: true });
+  };
+  const closeModal = (m) => {
+    m.classList.remove("open");
+    m.setAttribute("aria-hidden", "true");
+    if (!document.querySelector(".modal.open")) unlock();
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  };
+
+  $$("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
+  [modal, tourModal].forEach(m => {
+    m.addEventListener("click", (e) => { if (e.target === m) closeModal(m); });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const open = document.querySelector(".modal.open");
+      if (open) closeModal(open);
+      if (menu.classList.contains("open")) setMenu(false);
+    }
+  });
+
+  /* unique ids for cloned art */
+  const cloneSvg = (svg) => {
+    const clone = svg.cloneNode(true);
+    const ids = new Map();
+    clone.querySelectorAll("[id]").forEach(node => {
+      const old = node.id;
+      const next = old + "-modal";
+      node.id = next;
+      ids.set(old, next);
+    });
+    const fix = (val) => val.replace(/url\(#([^)]+)\)/g, (m, id) => ids.has(id) ? `url(#${ids.get(id)})` : m)
+                            .replace(/^#(.+)$/, (m, id) => ids.has(id) ? `#${ids.get(id)}` : m);
+    clone.querySelectorAll("*").forEach(node => {
+      ["fill", "stroke", "filter", "clip-path", "mask"].forEach(attr => {
+        const v = node.getAttribute(attr);
+        if (v) node.setAttribute(attr, fix(v));
+      });
+      const style = node.getAttribute("style");
+      if (style) node.setAttribute("style", fix(style));
+    });
+    return clone;
+  };
+
+  /* exhibit modal */
+  let savedRaw = [];
+  try { savedRaw = JSON.parse(localStorage.getItem("dm-saved") || "[]"); } catch (err) { savedRaw = []; }
+  const saved = new Set(Array.isArray(savedRaw) ? savedRaw : []);
+  const saveBtn = $("#saveBtn");
+  const syncSave = () => {
+    const id = modal.dataset.exhibit;
+    const isSaved = saved.has(id);
+    saveBtn.classList.toggle("saved", isSaved);
+    saveBtn.setAttribute("aria-pressed", String(isSaved));
+    saveBtn.querySelector("span").textContent = isSaved ? "В маршруте" : "Сохранить экспонат";
+  };
+  saveBtn.addEventListener("click", () => {
+    const id = modal.dataset.exhibit;
+    if (!id) return;
+    saved.has(id) ? saved.delete(id) : saved.add(id);
+    try { localStorage.setItem("dm-saved", JSON.stringify([...saved])); } catch (err) { /* preview mode */ }
+    syncSave();
+  });
+
+  $$(".card").forEach(card => {
+    card.addEventListener("click", () => {
+      const id = card.dataset.exhibit;
+      const data = EXHIBITS[id];
+      if (!data || !modal) return;
+      if (window.innerWidth <= 640) {
+        closeModal(tourModal);
+      }
+      modal.dataset.exhibit = id;
+      $("#exhibitArt").replaceChildren(cloneSvg(card.querySelector(".card-art > svg")));
+      $("#exhibitKicker").textContent = `${data.cat} · ${data.year}`;
+      $("#exhibitTitle").textContent = data.title;
+      $("#exhibitDesc").textContent = data.desc;
+      $("#exhibitTech").textContent = data.tech;
+      $("#exhibitHall").textContent = data.hall;
+      syncSave();
+      openModal(modal);
+    });
+  });
+
+  /* tour modal + drag panorama */
+  const pano = $("#panoViewport");
+  const tourCard = $("#tourCard");
+  const openTour = () => {
+    if (!tourModal) return;
+    openModal(tourModal);
+    if (pano) {
+      pano.scrollLeft = 340;
+    }
+  };
+  if (tourCard) {
+    tourCard.addEventListener("click", openTour);
+    tourCard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTour(); }
+    });
+  }
+  if (pano) {
+    let down = false, startX = 0, startScroll = 0, moved = false;
+    pano.addEventListener("pointerdown", (e) => {
+      down = true; moved = false; startX = e.clientX; startScroll = pano.scrollLeft;
+      pano.classList.add("dragging");
+      pano.setPointerCapture(e.pointerId);
+    });
+    pano.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 3) moved = true;
+      pano.scrollLeft = startScroll - dx;
+    });
+    const up = () => { down = false; pano.classList.remove("dragging"); };
+    pano.addEventListener("pointerup", up);
+    pano.addEventListener("pointercancel", up);
+    pano.addEventListener("click", (e) => { if (moved) e.stopPropagation(); });
+  }
+
+  /* smooth anchor offset is handled by CSS; keep hash links clean */
+})();
+</script>
+</body>
+</html>
